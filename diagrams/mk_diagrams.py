@@ -129,43 +129,46 @@ def title_bar(img, s):
 
 
 def ideator():
-    W, H = 1680, 1020
+    W, H = 1680, 1060
     img = canvas(W, H)
     title_bar(img, "Ideator: jump mechanic in Sonic 2 (real captured frames)")
     panels = [
-        ("fgame0", "shots", None, "1. Rings + runner", "Rings ahead, Sonic running. Idea: collect on contact."),
-        ("jump01926", "seq", "jump01920", "2. Jump takeoff", "Jump press, Sonic curls. Prior frame ghosted."),
-        ("jump01980", "seq", "jump01974", "3. Land + run on", "Landing resumes run. Jump ends on ground."),
+        ("fgame0", "shots", None, "1  fgame0", "rings + runner",
+         ["prompt: run, collect", "frame: 1762", "inputs: R", "rings: 0 (HUD)", "idea: collect on contact"]),
+        ("jump01926", "seq", "jump01920", "2  jump01926", "jump takeoff",
+         ["prompt: jump, curl, rise", "frame: jump01926", "inputs: R+J", "prior: ghosted, real", "idea: takeoff arc"]),
+        ("jump01980", "seq", "jump01974", "3  jump01980", "land + run on",
+         ["prompt: land, keep running", "frame: jump01980", "inputs: R", "arc ends on ground", "idea: jump ends on land"]),
     ]
     px = [60, 600, 1140]
-    PW, PH, SC = 480, 336, 1.5
-    for i, (name, d, ghost, cap, sub) in enumerate(panels):
+    PW, PH = 480, 336
+    for i, (name, d, ghost, cap, sub, lines) in enumerate(panels):
         src = SHOTS if d == "shots" else SEQ
         fr = read_ppm(os.path.join(src, name + ".ppm"))
         x = px[i]
-        y = 130
+        y = 120
         big3 = np.repeat(np.repeat(fr, 3, axis=0), 3, axis=1)  # 672x960
         big = big3[np.linspace(0, 671, 336).astype(int)][:, np.linspace(0, 959, 480).astype(int)]
         blit(img, big, x, y)
         box(img, x, y, PW, PH, DARK, 4)
         if ghost:
             g = read_ppm(os.path.join(SEQ, ghost + ".ppm"))
-            gh = np.repeat(np.repeat(g, 1, axis=0), 1, axis=1)
-            gh = gh[::4, ::4]
+            gh = g[::4, ::4]
             blit(img, gh, x + 12, y + PH - gh.shape[0] - 12, alpha=0.55, gray=True)
             box(img, x + 12, y + PH - gh.shape[0] - 12, gh.shape[1], gh.shape[0], GRAY, 2)
-        text("X", cap, FBOLD, 30, DARK, x + 4, y + PH + 14)
-        text("X", sub, FREG, 22, (60, 60, 70), x + 4, y + PH + 54)
-    arrow(img, 560, 300, 596, 300, RED, 8)
-    arrow(img, 1100, 300, 1136, 300, RED, 8)
-    arrow(img, 830, 200, 880, 130, RED, 8)    # jump rises
-    arrow(img, 1370, 200, 1420, 270, BLUE, 8)  # lands
-    text("X", "Idea prompt: run, jump with takeoff arc, land and keep running. Rings collected on contact.",
-         FREG, 24, DARK, 60, 640)
+        text("X", cap, FBOLD, 26, DARK, x + 4, y + PH + 10)
+        text("X", sub, FREG, 20, (60, 60, 70), x + 4, y + PH + 44)
+        ax = x + PW // 2
+        ay = y + PH + 120
+        arrow(img, ax, ay - 50, ax, ay, RED, 7)
+        by = ay + 10
+        box(img, x - 10, by, PW + 20, 300, (235, 235, 240), 2)
+        for j, ln in enumerate(lines):
+            text("X", ln, FMONO, 21, (25, 25, 30), x + 2, by + 14 + j * 40)
+    arrow(img, 800, 170, 850, 100, RED, 8)      # jump rises
+    arrow(img, 1360, 170, 1410, 240, BLUE, 8)   # lands
     text("X", "Ghosts: real prior frames, faded. Arrows: observed motion. Positions read from frames, never invented.",
-         FREG, 22, (90, 90, 100), 60, 690)
-    text("X", "Capture: headless Genesis Plus GX core, scripted inputs, 320x224 RGB565, repeat run identical.",
-         FREG, 22, (90, 90, 100), 60, 730)
+         FREG, 22, (90, 90, 100), 60, 990)
     p = os.path.join(OUT, "ideator_base.png")
     write_png(p, img)
     for i, it in enumerate(TEXTS):
