@@ -182,14 +182,14 @@ def timeline():
     img = canvas(W, H)
     title_bar(img, "Test game state: Emerald Hill run, frames t0 to t4 (real recording)")
     snaps = [
-        ("ftitle", 1150, "-", "title", "-", "boot + title"),
-        ("fgame0", 1762, "S", "0:07", "0", "START lands, run begins"),
-        ("frun", 2062, "R", "0:12", "4", "4 rings collected"),
-        ("fjump", 2122, "R+J", "0:13", "0", "jump into enemy, rings lost"),
-        ("frun2", 2422, "R", "0:18", "1", "running on, 1 ring"),
+        ("ftitle", 1150, "-", "title", "-", "boot + title", "title screen"),
+        ("fgame0", 1762, "S", "0:07", "0", "START lands, run begins", "HUD-confirmed start"),
+        ("frun", 2062, "R", "0:12", "4", "4 rings collected", "collection observed"),
+        ("fjump", 2122, "R+J", "0:13", "0", "jump into enemy, rings lost", "damage observed"),
+        ("frun2", 2422, "R", "0:18", "1", "running on, 1 ring", "re-collection observed"),
     ]
     TW, TH, X0, GAP = 320, 224, 40, 30
-    for i, (name, fr, inp, tim, rng, note) in enumerate(snaps):
+    for i, (name, fr, inp, tim, rng, note, _ev) in enumerate(snaps):
         x = X0 + i * (TW + GAP)
         y = 120
         f = read_ppm(os.path.join(SHOTS, name + ".ppm"))
@@ -201,13 +201,13 @@ def timeline():
         arrow(img, ax, y + TH + 120, ax, y + TH + 170, RED, 7)
         by = y + TH + 180
         box(img, x - 10, by, TW + 20, 420, (235, 235, 240), 2)
-        lines = [f"frame: {fr}", f"inputs: {inp}", f"time: {tim}", f"rings: {rng}",
-                 "x,y: unknown", f"img: {name}.ppm"]
+        sc = "0" if i > 0 else "-"
+        lv = "3" if i > 0 else "-"
+        ob = "HUD-read, by eye" if i > 0 else "n/a (title)"
+        lines = [f"frame: {fr}", f"buttons: {inp}", f"img: {name}.ppm",
+                 f"rings: {rng}", f"score: {sc}", f"lives: {lv}", f"obs: {ob}"]
         for j, ln in enumerate(lines):
             text("X", ln, FMONO, 21, (25, 25, 30), x + 2, by + 14 + j * 34)
-        text("X", "vel: unmeasured", FMONO, 21, (25, 25, 30), x + 2, by + 14 + 6 * 34)
-        text("X", "src: core frame", FMONO, 21, (25, 25, 30), x + 2, by + 14 + 7 * 34)
-        text("X", "rings/time: HUD-read", FMONO, 21, (25, 25, 30), x + 2, by + 14 + 8 * 34)
     base = 120 + TH + 180 + 420
     text("X", "Determinism: same script replayed, all 5 frame hashes identical across runs (md5).",
          FBOLD, 24, DARK, 40, base + 30)
