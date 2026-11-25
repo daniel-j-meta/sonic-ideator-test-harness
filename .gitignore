@@ -1,0 +1,14 @@
+# Harness-built artifacts: never commit the game, tools, or runtime output.
+s2disasm/
+.tools/
+.tools-linux/
+.runtime/
+.runtime-linux/
+*.bin
+*.dmg
+*.7z
+*.tar.gz
+*.part
+__pycache__/
+setup.??????
+.DS_Store
