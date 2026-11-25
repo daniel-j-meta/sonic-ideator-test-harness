@@ -134,11 +134,11 @@ def ideator():
     title_bar(img, "Ideator: jump mechanic in Sonic 2 (real captured frames)")
     panels = [
         ("fgame0", "shots", None, "1  fgame0", "rings + runner",
-         ["prompt: run, collect", "frame: 1762", "inputs: R", "rings: 0 (HUD)", "idea: collect on contact"]),
+         ["prompt: run right on flat ground", "prompt: ring touch: count rises", "frame: 1762", "buttons: R", "rings: 0 (HUD)"]),
         ("jump01926", "seq", "jump01920", "2  jump01926", "jump takeoff",
-         ["prompt: jump, curl, rise", "frame: jump01926", "inputs: R+J", "prior: ghosted, real", "idea: takeoff arc"]),
+         ["prompt: jump press curls, rises", "prompt: arc falls back down", "frame: jump01926", "buttons: R+J", "prior: ghosted, real"]),
         ("jump01980", "seq", "jump01974", "3  jump01980", "land + run on",
-         ["prompt: land, keep running", "frame: jump01980", "inputs: R", "arc ends on ground", "idea: jump ends on land"]),
+         ["prompt: landing ends the jump", "prompt: running resumes after", "frame: jump01980", "buttons: R", "arc ends on ground"]),
     ]
     px = [60, 600, 1140]
     PW, PH = 480, 336
