@@ -32,3 +32,5 @@ macOS and Linux share this repo. `bootstrap.sh` picks `setup.sh` or
 
 Binary only. The harness sends inputs and reads outputs; it never inspects
 game source or disassembly. See [HARNESS](HARNESS.md).
+
+No fake or mock data, ever. See [AGENTS](AGENTS.md).

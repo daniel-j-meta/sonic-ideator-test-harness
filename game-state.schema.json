@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.local/sonic-ideator-test-harness/game-state.schema.json",
   "title": "Test game state record",
-  "description": "One per-frame record from the test recorder. Matches recording-example/capture.py record_step output and HARNESS.md minimum frame record. Images and state refer to the same completed emulator frame.",
+  "description": "One per-frame record from the test recorder. Matches recording-example/capture.py record_step output and HARNESS.md minimum frame record. Images and state refer to the same completed emulator frame. Nested position is canonical; flat mirrors are optional aliases.",
   "type": "object",
   "required": ["frame", "buttons", "rgb_ref", "player", "camera", "rings", "lives", "score", "zone", "act", "observations"],
   "properties": {
@@ -21,21 +21,32 @@
       "minLength": 1
     },
     "player": {
-      "description": "Mapped player position for this frame.",
+      "description": "Mapped player position. Nested position is canonical; flat x/y accepted from extended probes.",
       "type": "object",
-      "required": ["position"],
       "properties": {
-        "position": { "$ref": "#/$defs/xy" }
+        "position": { "$ref": "#/$defs/xy" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "velocity": { "$ref": "#/$defs/vxvy" }
       },
+      "anyOf": [
+        { "required": ["position"] },
+        { "required": ["x", "y"] }
+      ],
       "additionalProperties": false
     },
     "camera": {
-      "description": "Validated camera position for this frame.",
+      "description": "Validated camera position. Nested position is canonical; flat x/y accepted from extended probes.",
       "type": "object",
-      "required": ["position"],
       "properties": {
-        "position": { "$ref": "#/$defs/xy" }
+        "position": { "$ref": "#/$defs/xy" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
       },
+      "anyOf": [
+        { "required": ["position"] },
+        { "required": ["x", "y"] }
+      ],
       "additionalProperties": false
     },
     "rings": { "type": "integer", "minimum": 0 },
@@ -47,6 +58,20 @@
       "description": "Per-frame difference, explicitly labeled derived. Optional per HARNESS.md.",
       "$ref": "#/$defs/vxvy"
     },
+    "x": { "description": "Flat mirror of player x. Optional alias.", "type": "number" },
+    "y": { "description": "Flat mirror of player y. Optional alias.", "type": "number" },
+    "camera_x": { "description": "Flat mirror of camera x. Optional alias.", "type": "number" },
+    "camera_y": { "description": "Flat mirror of camera y. Optional alias.", "type": "number" },
+    "vx": { "description": "Flat mirror of derived vx. Optional alias.", "type": "number" },
+    "vy": { "description": "Flat mirror of derived vy. Optional alias.", "type": "number" },
+    "collected": {
+      "description": "Binary-internal collected ring indices, when exported. Optional.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "game": { "description": "Run context: game integration id. Optional.", "type": "string" },
+    "checkpoint": { "description": "Run context: checkpoint name. Optional.", "type": "string" },
+    "script_hash": { "description": "Run context mirror. Optional alias.", "type": "string" },
     "observations": {
       "description": "Source and evidence for graded values.",
       "type": "object",
