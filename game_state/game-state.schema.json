@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/sonic-ideator-test-harness/game-state.schema.json",
+  "title": "Test game state record",
+  "description": "One per-frame record from the test recorder. Matches the minimum frame record in the README. Images and state refer to the same completed emulator frame. Nested position is canonical; flat mirrors are optional aliases.",
+  "type": "object",
+  "required": ["frame", "buttons", "player", "camera", "rings", "lives", "score", "zone", "act", "observations"],
+  "properties": {
+    "frame": {
+      "description": "Emulator frame index. Frame 0 is the observation after reset.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "buttons": {
+      "description": "Delivered button mask for this frame. Empty means released.",
+      "$ref": "#/$defs/buttons"
+    },
+    "rgb_ref": {
+      "description": "Reference to the original RGB frame artifact when a screenshot was captured for this frame, else null. Screenshots are blank by default.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "player": {
+      "description": "Mapped player position. Nested position is canonical; flat x/y accepted from extended probes.",
+      "type": "object",
+      "properties": {
+        "position": { "$ref": "#/$defs/xy" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "velocity": { "$ref": "#/$defs/vxvy" }
+      },
+      "anyOf": [
+        { "required": ["position"] },
+        { "required": ["x", "y"] }
+      ],
+      "additionalProperties": false
+    },
+    "camera": {
+      "description": "Validated camera position. Nested position is canonical; flat x/y accepted from extended probes.",
+      "type": "object",
+      "properties": {
+        "position": { "$ref": "#/$defs/xy" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      },
+      "anyOf": [
+        { "required": ["position"] },
+        { "required": ["x", "y"] }
+      ],
+      "additionalProperties": false
+    },
+    "rings": { "type": "integer", "minimum": 0 },
+    "lives": { "type": "integer", "minimum": 0 },
+    "score": { "type": "integer", "minimum": 0 },
+    "zone": { "type": "string", "minLength": 1 },
+    "act": { "type": "integer", "minimum": 1 },
+    "velocity_derived": {
+      "description": "Per-frame difference, explicitly labeled derived. Optional per the README.",
+      "$ref": "#/$defs/vxvy"
+    },
+    "x": { "description": "Flat mirror of player x. Optional alias.", "type": "number" },
+    "y": { "description": "Flat mirror of player y. Optional alias.", "type": "number" },
+    "camera_x": { "description": "Flat mirror of camera x. Optional alias.", "type": "number" },
+    "camera_y": { "description": "Flat mirror of camera y. Optional alias.", "type": "number" },
+    "vx": { "description": "Flat mirror of derived vx. Optional alias.", "type": "number" },
+    "vy": { "description": "Flat mirror of derived vy. Optional alias.", "type": "number" },
+    "collected": {
+      "description": "Binary-internal collected ring indices, when exported. Optional.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "game": { "description": "Run context: game integration id. Optional.", "type": "string" },
+    "checkpoint": { "description": "Run context: checkpoint name. Optional.", "type": "string" },
+    "script_hash": { "description": "Run context mirror. Optional alias.", "type": "string" },
+    "observations": {
+      "description": "Source and evidence for graded values.",
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "ring_event": { "type": "string" },
+        "script_hash": { "type": "string" },
+        "confidence": { "type": "string" },
+        "evidence": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "probe": { "type": "string" },
+    "prev_buttons": { "$ref": "#/$defs/buttons" },
+    "rings_delta": { "type": "integer" },
+    "score_delta": { "type": "integer" },
+    "delta": {
+      "type": "object",
+      "required": ["dx", "dy", "dvx", "camera_dx"],
+      "properties": {
+        "dx": { "type": "number" },
+        "dy": { "type": "number" },
+        "dvx": { "type": "number" },
+        "camera_dx": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "allOf": [
+    {
+      "description": "Reject contradictory left+right in one mask.",
+      "not": {
+        "properties": {
+          "buttons": {
+            "allOf": [
+              { "contains": { "const": "left" } },
+              { "contains": { "const": "right" } }
+            ]
+          }
+        },
+        "required": ["buttons"]
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "buttons": {
+      "type": "array",
+      "items": { "enum": ["left", "right", "up", "down", "jump", "start"] },
+      "uniqueItems": true
+    },
+    "xy": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "vxvy": {
+      "type": "object",
+      "required": ["vx", "vy"],
+      "properties": {
+        "vx": { "type": "number" },
+        "vy": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
